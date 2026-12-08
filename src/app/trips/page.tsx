@@ -22,8 +22,12 @@ async function TripsTable() {
       </TableHeader>
       <TableBody>
         {rows.map((trip) => (
-          <TableRow key={trip.id}>
-            <TableCell className="font-medium">{trip.name}</TableCell>
+          <TableRow key={trip.id} className="relative">
+            <TableCell className="font-medium">
+              <Link href={`/trips/${trip.id}`} className="after:absolute after:inset-0">
+                {trip.name}
+              </Link>
+            </TableCell>
             <TableCell>{trip.startDate}</TableCell>
             <TableCell>{trip.endDate}</TableCell>
             <TableCell>{trip.mainCurrency}</TableCell>
@@ -37,7 +41,7 @@ async function TripsTable() {
 export default function TripsPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-16">
-      <h1 className="font-display text-3xl font-extrabold tracking-tight">Your trips</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Your trips</h1>
       <div>
         <Link href="/trips/new" className={buttonVariants({ size: "lg" })}>
           <Plus data-icon="inline-start" />
