@@ -49,8 +49,8 @@ test("skips flights missing a zone or airport code", async () => {
 });
 
 test("throws on provider errors and a missing key", async () => {
-  respond({}, 500);
-  await expect(lookupFlight("TP123", "2027-01-10")).rejects.toThrow("500");
+  respond({ message: "You are not subscribed to this API." }, 403);
+  await expect(lookupFlight("TP123", "2027-01-10")).rejects.toThrow(/403.*not subscribed/);
   vi.stubEnv("AERODATABOX_API_KEY", "");
   await expect(lookupFlight("TP123", "2027-01-10")).rejects.toThrow("AERODATABOX_API_KEY");
 });

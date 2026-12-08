@@ -56,7 +56,7 @@ export async function lookupFlight(flightNumber: string, date: string): Promise<
     cache: "no-store",
   });
   if (response.status === 204 || response.status === 404) return null;
-  if (!response.ok) throw new Error(`Flight lookup failed (${response.status}).`);
+  if (!response.ok) throw new Error(`Flight lookup failed (${response.status}): ${(await response.text()).slice(0, 300)}`);
   const flights = (await response.json()) as FlightContract[];
   return flights.map(toLookup).find((match) => match?.departureDate === date)?.lookup ?? null;
 }
