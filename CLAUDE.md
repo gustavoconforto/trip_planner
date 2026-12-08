@@ -46,6 +46,8 @@ Personal travel app plus a trip agent. It records everything for a trip abroad (
 - Money is an integer in minor units plus an ISO 4217 currency code. Never a float. Never assume the trip's home currency.
 - Airports are IATA codes; countries are ISO 3166-1 alpha-2.
 - Validate every input at the server boundary (forms, agent tool calls) before it reaches storage.
+- SQLite has no timestamp or money types: store instants as integer epoch milliseconds (UTC) beside an IANA zone text column, and money as integer minor units beside an ISO 4217 text column.
+- `src/lib/db.ts` is server-only. Never import it from a Client Component.
 
 ## Mobile-first
 
@@ -66,6 +68,8 @@ Personal travel app plus a trip agent. It records everything for a trip abroad (
 | ESLint | 10 | `eslint-config-next` core-web-vitals + typescript. |
 | Vitest | 5 | jsdom + React Testing Library. Config in `vitest.config.mts`. |
 | shadcn/ui | `base-nova` style (Base UI), neutral, CSS variables, lucide icons | Config in `components.json`. Components in `src/components/ui`, `cn()` in `src/lib/utils.ts`. |
+| Drizzle ORM | 0.45 (`drizzle-kit` 0.31 for migrations) | Client in `src/lib/db.ts`. Tables go in `src/lib/schema.ts`; add `drizzle.config.ts` with the first table. |
+| Database | Turso (libSQL / SQLite) via `@libsql/client` 0.18 | Dev uses a local file (`TURSO_DATABASE_URL=file:local.db`); production uses a Turso URL plus `TURSO_AUTH_TOKEN`. See `.env.example`. |
 | Package manager | npm | Node 24. |
 
 ### Proposed, pending approval
@@ -74,8 +78,6 @@ Nothing below is installed. Each needs approval before it is added.
 
 | Concern | Proposal | Why |
 |---|---|---|
-| Database | Postgres (Neon) | Survives device loss, works across phone and laptop. |
-| ORM / migrations | Drizzle | Typed schema in TS, plain SQL migrations. |
 | Validation | Zod | One schema for forms, server actions and agent tool inputs. |
 | Auth | Single-user sign-in (Auth.js or Neon Auth) | Trip data is personal (confirmation codes, addresses). |
 | Agent | Claude API via the Anthropic TS SDK with tool use over trip data | Model and SDK details checked against current docs at implementation time. |
@@ -121,7 +123,7 @@ Before calling work done: `npm run lint && npm run typecheck && npm run test:run
 
 ## Open decisions
 
-1. **Storage:** local-only (browser storage, no account) vs. cloud DB + auth. Proposal: cloud DB + auth.
+1. **Auth:** trip data lives in a hosted database, so it needs sign-in before deploy.
 2. **Flight number:** kept as an optional field. Confirm whether it should be dropped entirely.
 3. **Agent provider and budget:** Claude API proposed; confirm, and set a monthly spend cap.
 4. **Offline support:** PWA in the MVP, or after.
