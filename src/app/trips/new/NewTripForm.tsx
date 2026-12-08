@@ -2,26 +2,12 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { Field } from "@/components/Field";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { createTrip } from "./actions";
-
-function Field({ name, label, error, children }: { name: string; label: string; error?: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={name}>{label}</Label>
-      {children}
-      {error && (
-        <p id={`${name}-error`} className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 export function NewTripForm() {
   const [state, action, pending] = useActionState(createTrip, null);

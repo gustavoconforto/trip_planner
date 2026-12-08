@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { db } from "@/lib/db";
@@ -32,7 +32,13 @@ async function Trip({ params }: Pick<PageProps<"/trips/[id]">, "params">) {
                 <CardTitle>Day {i + 1}</CardTitle>
                 <CardDescription>{formatDay(day)}</CardDescription>
               </CardHeader>
-              <CardContent className="text-muted-foreground">Nothing planned yet.</CardContent>
+              <CardContent className="flex flex-col items-start gap-4 text-muted-foreground">
+                Nothing planned yet.
+                <Link href={`/trips/${trip.id}/days/${day}/activities/new`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+                  <Plus data-icon="inline-start" />
+                  Add activity
+                </Link>
+              </CardContent>
             </Card>
           </li>
         ))}
