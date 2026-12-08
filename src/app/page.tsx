@@ -7,7 +7,7 @@ const highlights = ["Flights", "Stays", "Things to do", "Spending"];
 
 export default function Home() {
   return (
-    <main className="relative isolate flex flex-1 flex-col overflow-hidden bg-[oklch(0.14_0.05_295)] font-display text-white">
+    <main className="relative isolate flex flex-1 flex-col overflow-hidden bg-[oklch(0.14_0.05_295)] text-white">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute top-1/2 left-1/2 size-[140vmax] -translate-1/2 motion-safe:animate-orbit">
           <div className="size-full rounded-full bg-[conic-gradient(from_90deg,#ff3cac,#784ba0,#2b86c5,#00f5a0,#fffb7d,#ff8a3c,#ff3cac)] opacity-70 blur-[64px] motion-safe:animate-trip" />
