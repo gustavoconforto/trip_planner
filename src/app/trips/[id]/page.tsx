@@ -2,12 +2,18 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BedDouble, Plane, Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { db } from "@/lib/db";
 import { trips } from "@/lib/schema";
 import { tripDays } from "@/lib/tripDays";
+
+const dayActions = [
+  ["activities", "Add activity", Plus],
+  ["flights", "Add flight", Plane],
+  ["lodgings", "Add accommodation", BedDouble],
+] as const;
 
 const formatDay = (date: string) =>
   new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
@@ -32,7 +38,17 @@ async function Trip({ params }: Pick<PageProps<"/trips/[id]">, "params">) {
                 <CardTitle>Day {i + 1}</CardTitle>
                 <CardDescription>{formatDay(day)}</CardDescription>
               </CardHeader>
-              <CardContent className="text-muted-foreground">Nothing planned yet.</CardContent>
+              <CardContent className="flex flex-col items-start gap-4 text-muted-foreground">
+                Nothing planned yet.
+                <div className="flex flex-wrap gap-2">
+                  {dayActions.map(([path, label, Icon]) => (
+                    <Link key={path} href={`/trips/${trip.id}/days/${day}/${path}/new`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+                      <Icon data-icon="inline-start" />
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              </CardContent>
             </Card>
           </li>
         ))}
