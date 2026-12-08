@@ -1,3 +1,5 @@
+import { field, isRealDate } from "@/lib/formField";
+
 export type TripInput = {
   name: string;
   startDate: string;
@@ -7,16 +9,6 @@ export type TripInput = {
 };
 
 export type TripInputErrors = Partial<Record<keyof TripInput, string>>;
-
-const isRealDate = (value: string) => {
-  const date = new Date(`${value}T00:00:00Z`);
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
-};
-
-const field = (formData: FormData, key: string) => {
-  const value = formData.get(key);
-  return typeof value === "string" ? value.trim() : "";
-};
 
 /** Validates raw trip form data; returns the storable trip or per-field error messages. */
 export function parseTripInput(

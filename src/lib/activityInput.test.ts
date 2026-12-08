@@ -20,7 +20,7 @@ test("accepts a valid activity as a UTC instant plus zone", () => {
 
 test("reports each invalid field", () => {
   const { errors } = parseActivityInput(form({ title: "", category: "x", time: "25:00", zone: "Mars/Base" }), "2027-01-10");
-  expect(Object.keys(errors ?? {}).sort()).toEqual(["category", "time", "title"]);
+  expect(Object.keys(errors ?? {}).sort()).toEqual(["category", "time", "title", "zone"]);
 });
 
 test("rejects an unknown zone", () => {

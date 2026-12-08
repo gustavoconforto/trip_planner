@@ -1,28 +1,21 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { parseActivityInput, type ActivityInputErrors } from "@/lib/activityInput";
-import { activities, trips } from "@/lib/schema";
-import { tripDays } from "@/lib/tripDays";
-
-export type CreateActivityState = { errors: ActivityInputErrors; values: Record<string, string> } | null;
+import { formValues, type FormState } from "@/lib/formField";
+import { activities } from "@/lib/schema";
+import { findTripDay } from "@/lib/tripDay";
 
 export async function createActivity(
   tripId: string,
   date: string,
-  _previous: CreateActivityState,
+  _previous: FormState<ActivityInputErrors>,
   formData: FormData,
-): Promise<CreateActivityState> {
-  const [trip] = await db.select().from(trips).where(eq(trips.id, tripId));
-  if (!trip || !tripDays(trip.startDate, trip.endDate).includes(date)) throw new Error("Day is not part of this trip.");
-
+): Promise<FormState<ActivityInputErrors>> {
+  if (!(await findTripDay(tripId, date))) throw new Error("Day is not part of this trip.");
   const parsed = parseActivityInput(formData, date);
-  if (parsed.errors) {
-    const values = Object.fromEntries([...formData].filter(([, v]) => typeof v === "string")) as Record<string, string>;
-    return { errors: parsed.errors, values };
-  }
+  if (parsed.errors) return { errors: parsed.errors, values: formValues(formData) };
   await db.insert(activities).values({ ...parsed.data, tripId, status: "planned" });
   redirect(`/trips/${tripId}`);
 }

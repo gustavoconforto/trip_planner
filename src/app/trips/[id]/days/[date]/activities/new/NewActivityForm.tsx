@@ -1,12 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import Link from "next/link";
 import { Field } from "@/components/Field";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { FormActions } from "@/components/FormActions";
 import { Input } from "@/components/ui/input";
 import { activityCategories } from "@/lib/schema";
-import { cn } from "@/lib/utils";
 import { createActivity } from "./actions";
 
 export function NewActivityForm({ tripId, date }: { tripId: string; date: string }) {
@@ -55,14 +53,7 @@ export function NewActivityForm({ tripId, date }: { tripId: string; date: string
           />
         </Field>
       </div>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Button type="submit" size="lg" disabled={pending} className="h-11 sm:w-fit">
-          {pending ? "Saving…" : "Add activity"}
-        </Button>
-        <Link href={`/trips/${tripId}`} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 sm:w-fit")}>
-          Cancel
-        </Link>
-      </div>
+      <FormActions pending={pending} submitLabel="Add activity" cancelHref={`/trips/${tripId}`} />
     </form>
   );
 }

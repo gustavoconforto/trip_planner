@@ -1,15 +1,12 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
-import { db } from "@/lib/db";
-import { trips } from "@/lib/schema";
-import { tripDays } from "@/lib/tripDays";
+import { findTripDay } from "@/lib/tripDay";
 import { NewActivityForm } from "./NewActivityForm";
 
 async function NewActivity({ params }: Pick<PageProps<"/trips/[id]/days/[date]/activities/new">, "params">) {
   const { id, date } = await params;
-  const [trip] = await db.select().from(trips).where(eq(trips.id, id));
-  if (!trip || !tripDays(trip.startDate, trip.endDate).includes(date)) notFound();
+  const trip = await findTripDay(id, date);
+  if (!trip) notFound();
   return (
     <>
       <h1 className="text-3xl font-extrabold tracking-tight">New activity</h1>

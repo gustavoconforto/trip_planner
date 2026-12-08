@@ -1,12 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import Link from "next/link";
 import { Field } from "@/components/Field";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { FormActions } from "@/components/FormActions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
 import { createTrip } from "./actions";
 
 export function NewTripForm() {
@@ -47,14 +45,7 @@ export function NewTripForm() {
       <Field name="notes" label="Notes (optional)">
         <Textarea id="notes" name="notes" defaultValue={values.notes} />
       </Field>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Button type="submit" size="lg" disabled={pending} className="h-11 sm:w-fit">
-          {pending ? "Saving…" : "Create trip"}
-        </Button>
-        <Link href="/trips" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 sm:w-fit")}>
-          Cancel
-        </Link>
-      </div>
+      <FormActions pending={pending} submitLabel="Create trip" cancelHref="/trips" />
     </form>
   );
 }

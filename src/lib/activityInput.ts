@@ -1,3 +1,4 @@
+import { field, isTime, isZone, ZONE_ERROR } from "@/lib/formField";
 import { activityCategories } from "@/lib/schema";
 import { zonedInstant } from "@/lib/zonedInstant";
 
@@ -9,11 +10,6 @@ export type ActivityInput = {
 };
 
 export type ActivityInputErrors = Partial<Record<"title" | "category" | "time" | "zone", string>>;
-
-const field = (formData: FormData, key: string) => {
-  const value = formData.get(key);
-  return typeof value === "string" ? value.trim() : "";
-};
 
 /** Validates the activity form for a given trip day (`YYYY-MM-DD`); returns the storable fields or per-field errors. */
 export function parseActivityInput(
@@ -28,15 +24,9 @@ export function parseActivityInput(
   const errors: ActivityInputErrors = {};
   if (!title) errors.title = "Title is required.";
   if (!activityCategories.includes(category)) errors.category = "Choose a category.";
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) errors.time = "Enter a valid time.";
-
-  let startsAt = new Date(0);
-  try {
-    if (!errors.time) startsAt = new Date(zonedInstant(date, time, zone));
-  } catch {
-    errors.zone = "Use an IANA zone, e.g. Europe/Lisbon.";
-  }
+  if (!isTime(time)) errors.time = "Enter a valid time.";
+  if (!isZone(zone)) errors.zone = ZONE_ERROR;
 
   if (Object.keys(errors).length) return { errors };
-  return { data: { title, category, startsAt, zone } };
+  return { data: { title, category, startsAt: new Date(zonedInstant(date, time, zone)), zone } };
 }
