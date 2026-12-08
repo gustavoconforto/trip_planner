@@ -18,7 +18,8 @@ export async function lookupFlightAction(tripId: string, date: string, flightNum
   try {
     const data = await lookupFlight(normalized, date);
     return data ? { data } : { error: `No flight ${normalized} found departing on ${date}.` };
-  } catch {
+  } catch (error) {
+    console.error(error);
     return { error: "Flight lookup is unavailable right now. Fill the details in manually." };
   }
 }
